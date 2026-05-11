@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SARAN Group Contracting — Coming Soon</title>
+<meta name="description" content="SARAN Group Contracting Company. A new digital home, arriving soon.">
+<meta name="theme-color" content="#0a0a0c">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+  --bg:           #0a0a0c;
+  --bg-2:         #101014;
+  --surface:      rgba(255,255,255,0.02);
+  --border:       rgba(255,255,255,0.08);
+  --border-gold:  rgba(201,168,76,0.18);
+
+  --ink-1:        #f5f5f2;   /* primary text */
+  --ink-2:        #b8b8b2;   /* secondary */
+  --ink-3:        #6a6a6a;   /* tertiary / labels */
+  --ink-4:        #3a3a3c;   /* hairlines */
+
+  --gold:         #c9a84c;
+  --gold-soft:    #d9be7a;
+
+  --serif:        'Cormorant Garamond', Georgia, serif;
+  --sans:         'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --mono:         'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --max:          1280px;
+  --ease:         cubic-bezier(.16,1,.3,1);
+  --dur:          .7s;
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;
+  background:var(--bg);
+  color:var(--ink-1);
+  font-family:var(--sans);
+  font-weight:300;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+
+/* ============================================================
+   BACKGROUND LAYERS
+   ============================================================ */
+#bg-canvas{
+  position:fixed;inset:0;z-index:0;
+  opacity:.9;
+}
+body::before{
+  /* film grain */
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size:180px 180px;
+  opacity:.04;
+  mix-blend-mode:overlay;
+}
+body::after{
+  /* vignette */
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.55) 100%);
+}
+
+/* ============================================================
+   FRAME
+   ============================================================ */
+.frame{position:fixed;inset:0;z-index:3;pointer-events:none}
+.frame-line{position:absolute;background:var(--border)}
+.frame-line.h{left:32px;right:32px;height:1px}
+.frame-line.v{top:32px;bottom:32px;width:1px}
+.frame-line.top{top:32px}
+.frame-line.bot{bottom:32px}
+.frame-line.lft{left:32px}
+.frame-line.rgt{right:32px}
+
+/* ============================================================
+   CUSTOM CURSOR (desktop only, opt-in via class)
+   ============================================================ */
+.has-cursor, .has-cursor body{cursor:none}
+.has-cursor a, .has-cursor button, .has-cursor input{cursor:none}
+#cursor-dot, #cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:9999;
+  transform:translate3d(-100px,-100px,0);
+  will-change:transform;
+}
+#cursor-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--gold);
+  transition:width .25s var(--ease), height .25s var(--ease), opacity .25s var(--ease);
+}
+#cursor-ring{
+  width:38px;height:38px;border:1px solid rgba(201,168,76,.35);border-radius:50%;
+  margin:-19px 0 0 -19px;
+  transition:width .35s var(--ease), height .35s var(--ease), border-color .35s var(--ease), opacity .25s var(--ease);
+}
+.has-cursor #cursor-dot.hover{width:10px;height:10px}
+.has-cursor #cursor-ring.hover{width:60px;height:60px;margin:-30px 0 0 -30px;border-color:var(--gold)}
+
+/* ============================================================
+   PAGE SHELL
+   ============================================================ */
+.shell{
+  position:relative;z-index:4;
+  min-height:100vh;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  padding:56px 56px 32px;
+}
+@media(max-width:720px){
+  .shell{padding:32px 24px 24px}
+  .frame-line.v{display:none}
+}
+
+/* ---- TOP BAR ---- */
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.topbar .mark{display:flex;align-items:center;gap:10px}
+.topbar .mark .dot{width:5px;height:5px;background:var(--gold);border-radius:50%;box-shadow:0 0 10px rgba(201,168,76,.6)}
+.topbar .meta{display:flex;gap:32px}
+.topbar .meta span{display:inline-flex;align-items:center;gap:8px}
+.topbar .meta .sep{width:20px;height:1px;background:var(--ink-4);display:inline-block;margin-right:8px}
+
+@media(max-width:720px){
+  .topbar .meta{display:none}
+}
+
+/* ---- HERO ---- */
+.hero{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;
+  padding:40px 0;
+}
+
+.logo-block{
+  display:flex;flex-direction:column;align-items:center;
+  margin-bottom:44px;
+}
+.logo-img{
+  width:clamp(180px, 26vw, 300px);
+  height:auto;
+  filter:brightness(0) invert(1);
+  opacity:.95;
+}
+.logo-sub{
+  margin-top:18px;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.5em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.logo-sub .bar{display:inline-block;width:28px;height:1px;background:var(--gold);vertical-align:middle;margin:0 12px;opacity:.6}
+
+/* ---- HEADLINE ---- */
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.45em;
+  text-transform:uppercase;
+  color:var(--gold);
+  margin-bottom:28px;
+  display:inline-flex;align-items:center;gap:14px;
+}
+.eyebrow::before,.eyebrow::after{
+  content:'';width:24px;height:1px;background:var(--gold);opacity:.5;
+}
+
+.headline{
+  font-family:var(--serif);
+  font-weight:300;
+  font-size:clamp(42px, 6.5vw, 82px);
+  line-height:1.05;
+  letter-spacing:-.015em;
+  color:var(--ink-1);
+  max-width:14ch;
+  margin:0 auto;
+}
+.headline em{
+  font-style:italic;
+  font-weight:400;
+  color:var(--gold-soft);
+}
+
+.tagline{
+  margin-top:24px;
+  font-family:var(--serif);
+  font-size:clamp(15px, 1.6vw, 19px);
+  font-style:italic;
+  font-weight:300;
+  color:var(--ink-2);
+  max-width:54ch;
+  line-height:1.7;
+}
+
+/* ---- COUNTDOWN ---- */
+.countdown-wrap{
+  margin-top:56px;
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+}
+.countdown-label{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.4em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.countdown{
+  display:flex;align-items:flex-start;
+  gap:clamp(16px, 2.5vw, 36px);
+}
+.cd-unit{
+  display:flex;flex-direction:column;align-items:center;
+  min-width:70px;
+}
+.cd-num{
+  position:relative;
+  font-family:var(--serif);
+  font-weight:300;
+  font-size:clamp(40px, 5.2vw, 64px);
+  line-height:1;
+  color:var(--ink-1);
+  font-variant-numeric:tabular-nums;
+  overflow:hidden;
+  display:block;
+  height:1em;
+}
+.cd-num[data-prev]::before{
+  content:attr(data-prev);
+  position:absolute;inset:0;
+  color:var(--ink-1);
+  animation:flipOut .5s var(--ease) forwards;
+}
+.cd-num[data-prev] .cd-num-val{
+  animation:flipIn .5s var(--ease);
+}
+@keyframes flipOut{
+  0%{transform:translateY(0);opacity:1}
+  100%{transform:translateY(-100%);opacity:0}
+}
+@keyframes flipIn{
+  0%{transform:translateY(100%);opacity:0}
+  100%{transform:translateY(0);opacity:1}
+}
+.cd-label{
+  margin-top:10px;
+  font-family:var(--mono);
+  font-size:9px;
+  letter-spacing:.35em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+}
+.cd-sep{
+  font-family:var(--serif);
+  font-size:clamp(32px,4vw,52px);
+  color:var(--ink-4);
+  line-height:1;
+  padding-top:.1em;
+  user-select:none;
+}
+@media(max-width:520px){
+  .cd-sep{display:none}
+  .countdown{gap:18px}
+  .cd-unit{min-width:56px}
+}
+
+/* ---- NOTIFY ---- */
+.notify{
+  margin-top:56px;
+  width:100%;max-width:460px;
+}
+.notify-label{
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.4em;
+  text-transform:uppercase;
+  color:var(--ink-3);
+  margin-bottom:14px;
+}
+.notify-form{
+  display:flex;
+  border:1px solid var(--border);
+  background:var(--surface);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  transition:border-color .3s var(--ease);
+}
+.notify-form:focus-within{border-color:var(--border-gold)}
+.notify-form input{
+  flex:1;min-width:0;
+  background:transparent;
+  border:0;outline:0;
+  padding:14px 18px;
+  font-family:var(--sans);
+  font-size:14px;
+  font-weight:300;
+  color:var(--ink-1);
+  letter-spacing:.02em;
+}
+.notify-form input::placeholder{color:var(--ink-3)}
+.notify-form input:focus{outline:0}
+.notify-form button{
+  background:transparent;
+  border:0;border-left:1px solid var(--border);
+  padding:0 22px;
+  font-family:var(--mono);
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:var(--gold);
+  cursor:pointer;
+  transition:background .3s var(--ease), color .3s var(--ease);
+  white-space:nowrap;
+}
+.notify-form button:hover:not(:disabled),
+.notify-form button:focus-visible{
+  background:var(--gold);
+  color:var(--bg);
+  outline:0;
+}
+.notify-form button:disabled{opacity:.5;cursor:not-allowed}
+
+.notify-msg{
+  margin-top:14px;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:14px;
+  color:var(--ink-2);
+  min-height:20px;
+  opacity:0;
+  transform:translateY(4px);
+  transition:opacity .4s var(--ease), transform .4s var(--ease);
+}
+.notify-msg.show{opacity:1;transform:translateY(0)}
+.notify-msg.error{color:#d98a7a}
+.notify-msg.ok{color:var(--gold-soft)}
+
+@media(max-width:520px){
+  .notify-form{flex-direction:column}
+  .notify-form button{border-left:0;border-top:1px solid var(--border);padding:14px}
+}
+
+/* ---- FOOTER ---- */
+.footer{
+  display:flex;justify-content:space-between;align-items:flex-end;
+  gap:32px;
+  color:var(--ink-3);
+}
+.footer .brand-en,.footer .brand-ar{
+  font-size:11px;
+  letter-spacing:.15em;
+}
+.footer .brand-en{font-family:var(--mono);text-transform:uppercase}
+.footer .brand-ar{font-family:'Cairo', var(--sans);direction:rtl;letter-spacing:.05em}
+.socials{display:flex;gap:6px}
+.socials a{
+  width:36px;height:36px;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);
+  color:var(--ink-2);
+  font-size:12px;
+  text-decoration:none;
+  transition:border-color .3s var(--ease), color .3s var(--ease), background .3s var(--ease);
+}
+.socials a:hover,.socials a:focus-visible{
+  border-color:var(--border-gold);
+  color:var(--gold);
+  background:rgba(201,168,76,.04);
+  outline:0;
+}
+
+@media(max-width:720px){
+  .footer{flex-direction:column;align-items:center;text-align:center;gap:20px}
+  .footer .brand-block{order:2}
+}
+
+/* ============================================================
+   ENTRANCE ANIMATIONS
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference){
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease), transform .9s var(--ease)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+
+  .headline{
+    overflow:hidden;
+  }
+  .headline .line{
+    display:block;overflow:hidden;
+  }
+  .headline .line > span{
+    display:inline-block;
+    transform:translateY(110%);
+    transition:transform 1.1s var(--ease);
+  }
+  .headline.in .line > span{transform:translateY(0)}
+
+  /* staggered */
+  .reveal[data-d="1"]{transition-delay:.05s}
+  .reveal[data-d="2"]{transition-delay:.15s}
+  .reveal[data-d="3"]{transition-delay:.25s}
+  .reveal[data-d="4"]{transition-delay:.40s}
+  .reveal[data-d="5"]{transition-delay:.55s}
+  .reveal[data-d="6"]{transition-delay:.70s}
+  .reveal[data-d="7"]{transition-delay:.85s}
+}
+
+/* ============================================================
+   LOADER
+   ============================================================ */
+#loader{
+  position:fixed;inset:0;z-index:10000;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:24px;
+  transition:opacity .7s var(--ease), visibility .7s;
+}
+#loader.done{opacity:0;visibility:hidden;pointer-events:none}
+
+.loader-mark{
+  position:relative;
+  width:72px;height:72px;
+  display:flex;align-items:center;justify-content:center;
+}
+.loader-mark svg{
+  position:absolute;inset:0;
+  animation:loaderRot 1.4s linear infinite;
+}
+.loader-mark .loader-dot{
+  width:6px;height:6px;background:var(--gold);border-radius:50%;
+  box-shadow:0 0 12px rgba(201,168,76,.8);
+}
+@keyframes loaderRot{to{transform:rotate(360deg)}}
+
+.loader-bar{
+  width:180px;height:1px;background:var(--border);overflow:hidden;
+}
+.loader-fill{
+  height:100%;width:0;background:var(--gold);
+  transition:width .15s linear;
+}
+.loader-pct{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.35em;
+  color:var(--ink-3);
+  font-variant-numeric:tabular-nums;
+}
+
+body.loading .shell{opacity:0}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+  .reveal{opacity:1;transform:none}
+  .headline .line > span{transform:none}
+  #bg-canvas{display:none}
+}
+
+/* ============================================================
+   SELECTION / FOCUS
+   ============================================================ */
+::selection{background:rgba(201,168,76,.3);color:var(--ink-1)}
+:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body class="loading">
+
+<!-- ═══ LOADER ═══ -->
+<div id="loader" aria-hidden="true">
+  <div class="loader-mark">
+    <svg viewBox="0 0 72 72" aria-hidden="true">
+      <circle cx="36" cy="36" r="34" fill="none" stroke="rgba(201,168,76,0.12)" stroke-width="1"/>
+      <circle cx="36" cy="36" r="34" fill="none" stroke="#c9a84c" stroke-width="1"
+              stroke-dasharray="60 213" stroke-linecap="round"/>
+    </svg>
+    <div class="loader-dot"></div>
+  </div>
+  <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+  <div class="loader-pct"><span id="loader-pct">0</span>%</div>
+</div>
+
+<!-- ═══ CURSOR (desktop) ═══ -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ═══ CANVAS BG ═══ -->
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+<!-- ═══ FRAME ═══ -->
+<div class="frame" aria-hidden="true">
+  <div class="frame-line h top"></div>
+  <div class="frame-line h bot"></div>
+  <div class="frame-line v lft"></div>
+  <div class="frame-line v rgt"></div>
+</div>
+
+<!-- ═══ PAGE ═══ -->
+<div class="shell">
+
+  <!-- TOP BAR -->
+  <header class="topbar reveal" data-d="1">
+    <div class="mark">
+      <span class="dot"></span>
+      <span>SARAN / Riyadh</span>
+    </div>
+    <div class="meta">
+      <span><span class="sep"></span>EST. 2012</span>
+      <span><span class="sep"></span>Reg. 1010XXXXXX</span>
+      <span><span class="sep"></span>V.01</span>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <main class="hero">
+
+    <div class="logo-block reveal" data-d="2">
+      <img class="logo-img" src="logo.png" alt="SARAN Group Contracting" onerror="this.style.display='none'">
+      <div class="logo-sub">Group Contracting<span class="bar"></span>مجموعة ساران</div>
+    </div>
+
+    <span class="eyebrow reveal" data-d="3">Coming Soon</span>
+
+    <h1 class="headline reveal" data-d="4">
+      <span class="line"><span>Building the <em>future</em></span></span>
+      <span class="line"><span>of contracting.</span></span>
+    </h1>
+
+    <p class="tagline reveal" data-d="5">
+      Our new digital home is under construction.<br>
+      A refined expression of craft, trust, and scale — arriving shortly.
+    </p>
+
+    <!-- COUNTDOWN -->
+    <div class="countdown-wrap reveal" data-d="6">
+      <span class="countdown-label">Launching in</span>
+      <div class="countdown" id="countdown" aria-live="polite">
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-d"><span class="cd-num-val">00</span></span>
+          <span class="cd-label">Days</span>
+        </div>
+        <span class="cd-sep">·</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-h"><span class="cd-num-val">00</span></span>
+          <span class="cd-label">Hours</span>
+        </div>
+        <span class="cd-sep">·</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-m"><span class="cd-num-val">00</span></span>
+          <span class="cd-label">Minutes</span>
+        </div>
+        <span class="cd-sep">·</span>
+        <div class="cd-unit">
+          <span class="cd-num" id="cd-s"><span class="cd-num-val">00</span></span>
+          <span class="cd-label">Seconds</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFY -->
+    <section class="notify reveal" data-d="7" aria-labelledby="notify-label">
+      <div class="notify-label" id="notify-label">Be first to know</div>
+      <form class="notify-form" id="notify-form" novalidate>
+        <label class="sr-only" for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="your@email.com" autocomplete="email" required>
+        <button type="submit">Notify Me</button>
+      </form>
+      <div class="notify-msg" id="notify-msg" role="status"></div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer reveal" data-d="7">
+    <div class="brand-block">
+      <div class="brand-en">© 2026 SARAN Group Contracting Co.</div>
+      <div class="brand-ar">مجموعة ساران للمقاولات العامة المحدودة</div>
+    </div>
+    <nav class="socials" aria-label="Social links">
+      <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+      <a href="#" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+      <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+      <a href="#" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+    </nav>
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   LOADER
+   ============================================================ */
+(function(){
+  const fill = document.getElementById('loader-fill');
+  const pct  = document.getElementById('loader-pct');
+  const loader = document.getElementById('loader');
+  const DURATION = 1800;
+  const start = performance.now();
+
+  function tick(now){
+    const t = Math.min((now - start) / DURATION, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const p = Math.round(eased * 100);
+    fill.style.width = p + '%';
+    pct.textContent = p;
+    if (t < 1) requestAnimationFrame(tick);
+    else finish();
+  }
+  function finish(){
+    loader.classList.add('done');
+    document.body.classList.remove('loading');
+    // Reveal staggered elements
+    document.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+    document.querySelector('.headline').classList.add('in');
+  }
+  if (document.readyState === 'complete') requestAnimationFrame(tick);
+  else window.addEventListener('load', () => requestAnimationFrame(tick));
+})();
+
+/* ============================================================
+   CURSOR (desktop + non-touch only)
+   ============================================================ */
+(function(){
+  const canHover = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const reduced  = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canHover || reduced) return;
+
+  document.documentElement.classList.add('has-cursor');
+  const dot  = document.getElementById('cursor-dot');
+  const ring = document.getElementById('cursor-ring');
+  let mx=0,my=0,rx=0,ry=0,dx=0,dy=0;
+
+  window.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  window.addEventListener('mouseleave', () => { dot.style.opacity = ring.style.opacity = 0; });
+  window.addEventListener('mouseenter', () => { dot.style.opacity = ring.style.opacity = 1; });
+
+  function loop(){
+    dx += (mx - dx) * 0.9;
+    dy += (my - dy) * 0.9;
+    rx += (mx - rx) * 0.15;
+    ry += (my - ry) * 0.15;
+    dot.style.transform  = `translate3d(${dx}px,${dy}px,0)`;
+    ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  const hoverables = 'a, button, input, [data-hover]';
+  document.addEventListener('mouseover', e => {
+    if (e.target.closest(hoverables)){
+      dot.classList.add('hover'); ring.classList.add('hover');
+    }
+  });
+  document.addEventListener('mouseout', e => {
+    if (e.target.closest(hoverables)){
+      dot.classList.remove('hover'); ring.classList.remove('hover');
+    }
+  });
+})();
+
+/* ============================================================
+   CANVAS: subtle connected particle field
+   ============================================================ */
+(function(){
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduced) return;
+
+  const canvas = document.getElementById('bg-canvas');
+  const ctx = canvas.getContext('2d');
+  let W,H,DPR;
+
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W+'px'; canvas.style.height = H+'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  const N = Math.min(40, Math.floor((W*H)/42000));
+  const pts = Array.from({length:N}, () => ({
+    x: Math.random()*W,
+    y: Math.random()*H,
+    vx: (Math.random()-.5)*0.15,
+    vy: (Math.random()-.5)*0.15,
+    r: Math.random()*1.2 + 0.4,
+  }));
+
+  let mxRel=0, myRel=0;
+  window.addEventListener('mousemove', e => {
+    mxRel = (e.clientX / W - 0.5);
+    myRel = (e.clientY / H - 0.5);
+  });
+
+  const LINK_DIST = 160;
+  const GRID = 110;
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+
+    // subtle architectural grid with slight parallax
+    const ox = mxRel * 14, oy = myRel * 14;
+    ctx.strokeStyle = 'rgba(255,255,255,0.025)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = ((ox%GRID)+GRID)%GRID - GRID; x < W+GRID; x += GRID){
+      ctx.moveTo(x,0); ctx.lineTo(x,H);
+    }
+    for (let y = ((oy%GRID)+GRID)%GRID - GRID; y < H+GRID; y += GRID){
+      ctx.moveTo(0,y); ctx.lineTo(W,y);
+    }
+    ctx.stroke();
+
+    // particles
+    for (let i=0;i<pts.length;i++){
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < -10) p.x = W+10; else if (p.x > W+10) p.x = -10;
+      if (p.y < -10) p.y = H+10; else if (p.y > H+10) p.y = -10;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(201,168,76,0.35)';
+      ctx.fill();
+    }
+
+    // connections
+    for (let i=0;i<pts.length;i++){
+      for (let j=i+1;j<pts.length;j++){
+        const dx = pts[i].x - pts[j].x;
+        const dy = pts[i].y - pts[j].y;
+        const d2 = dx*dx + dy*dy;
+        if (d2 < LINK_DIST*LINK_DIST){
+          const a = (1 - Math.sqrt(d2)/LINK_DIST) * 0.12;
+          ctx.strokeStyle = `rgba(201,168,76,${a})`;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[j].x, pts[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* ============================================================
+   COUNTDOWN
+   ============================================================ */
+(function(){
+  // Target: 45 days from now (change to a fixed date when you pick one)
+  const KEY = 'saran_launch_target';
+  let target = localStorage.getItem(KEY);
+  if (!target){
+    const t = new Date();
+    t.setDate(t.getDate() + 45);
+    target = t.toISOString();
+    try { localStorage.setItem(KEY, target); } catch(e){}
+  }
+  const targetDate = new Date(target);
+
+  const els = {
+    d: document.getElementById('cd-d'),
+    h: document.getElementById('cd-h'),
+    m: document.getElementById('cd-m'),
+    s: document.getElementById('cd-s'),
+  };
+  const last = { d:null, h:null, m:null, s:null };
+
+  function setVal(el, key, val){
+    if (last[key] === val) return;
+    const valEl = el.querySelector('.cd-num-val');
+    if (last[key] !== null){
+      el.setAttribute('data-prev', last[key]);
+      // restart animation by cloning node
+      const newVal = valEl.cloneNode(true);
+      newVal.textContent = val;
+      valEl.replaceWith(newVal);
+      setTimeout(() => el.removeAttribute('data-prev'), 500);
+    } else {
+      valEl.textContent = val;
+    }
+    last[key] = val;
+  }
+  const pad = n => String(Math.max(0,n)).padStart(2,'0');
+
+  function update(){
+    const diff = Math.max(0, targetDate - new Date());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    setVal(els.d,'d', pad(d));
+    setVal(els.h,'h', pad(h));
+    setVal(els.m,'m', pad(m));
+    setVal(els.s,'s', pad(s));
+  }
+  update();
+  setInterval(update, 1000);
+})();
+
+/* ============================================================
+   NOTIFY FORM
+   ============================================================ */
+(function(){
+  const form = document.getElementById('notify-form');
+  const input = document.getElementById('email');
+  const msg = document.getElementById('notify-msg');
+  const btn = form.querySelector('button');
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  function show(text, type){
+    msg.textContent = text;
+    msg.classList.remove('ok','error');
+    msg.classList.add('show', type);
+  }
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const v = input.value.trim();
+    if (!re.test(v)){
+      show('Please enter a valid email address.', 'error');
+      input.focus();
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = '···';
+    // Simulated submission
+    setTimeout(() => {
+      form.reset();
+      form.style.display = 'none';
+      show("Thank you. We'll be in touch when we launch.", 'ok');
+    }, 600);
+  });
+})();
+</script>
+</body>
+</html>
